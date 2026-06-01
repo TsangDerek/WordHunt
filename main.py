@@ -1,19 +1,22 @@
-import sys
+import argparse
 import numpy as np
 from WordHuntBoard import WordHuntBoard
 from BoardExtractor import get_board, COORDS_FILE
 from AutoPlayer import play_all
 
 def main():
-    recalibrate = "--recalibrate" in sys.argv
-    debug = "--debug" in sys.argv
-    autoplay = "--play" in sys.argv
+    parser = argparse.ArgumentParser(description="Word Hunt solver and auto-player")
+    parser.add_argument("--play", action="store_true")
+    parser.add_argument("--manual", action="store_true")
+    parser.add_argument("--recalibrate", action="store_true")
+    parser.add_argument("--debug", action="store_true")
+    args = parser.parse_args()
 
-    if "--manual" in sys.argv:
+    if args.manual:
         letters = input("Enter board: ").strip().lower()
     else:
         print("Capturing board from screen...")
-        letters = get_board(recalibrate=recalibrate, debug=debug)
+        letters = get_board(recalibrate=args.recalibrate, debug=args.debug)
         print(f"Detected: {letters}")
 
     whb = WordHuntBoard(letters)
@@ -23,7 +26,7 @@ def main():
     for word, _ in words_and_paths:
         print(word)
 
-    if autoplay:
+    if args.play:
         roi = np.load(COORDS_FILE)
         play_all(words_and_paths, roi)
 
